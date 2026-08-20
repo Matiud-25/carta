@@ -1,0 +1,1113 @@
+ <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070709">
+<title>Para Sofía — Donde sea, cuando sea</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#06070a;
+  --glass:rgba(255,255,255,.075);
+  --glass-2:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.16);
+  --white:#f7f7fb;
+  --muted:rgba(247,247,251,.62);
+  --pink:#ff2d55;
+  --pink2:#ff6683;
+  --green:#5ee7a1;
+  --gold:#f3d082;
+  --blue:#7dd3fc;
+  --shadow:0 30px 80px rgba(0,0,0,.62);
+  --radius:24px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%}
+body{
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 45%,rgba(255,45,85,.08),transparent 30%),
+    radial-gradient(circle at 20% 80%,rgba(94,231,161,.05),transparent 25%),
+    var(--bg);
+  color:var(--white);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  touch-action:none;
+}
+button{font:inherit}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+#bg-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;
+}
+
+#vignette{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(circle,transparent 35%,rgba(0,0,0,.48) 100%);
+}
+
+#preludio-screen{
+  position:fixed;inset:0;z-index:1000;
+  display:grid;place-items:center;
+  padding:24px;
+  background:rgba(4,5,8,.72);
+  backdrop-filter:blur(28px);
+  -webkit-backdrop-filter:blur(28px);
+  transition:opacity .8s ease,visibility .8s ease;
+}
+#preludio-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+
+.intro-card{
+  width:min(560px,100%);
+  padding:42px 34px 34px;
+  border:1px solid var(--line);
+  border-radius:30px;
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
+  box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.22);
+  text-align:center;
+  animation:cardBreath 4s ease-in-out infinite alternate;
+}
+@keyframes cardBreath{
+  from{box-shadow:var(--shadow),0 0 30px rgba(255,45,85,.08),inset 0 1px rgba(255,255,255,.18)}
+  to{box-shadow:var(--shadow),0 0 55px rgba(243,208,130,.10),inset 0 1px rgba(255,255,255,.28)}
+}
+.intro-kicker{
+  color:var(--gold);font-size:.68rem;letter-spacing:4px;
+  text-transform:uppercase;margin-bottom:14px
+}
+.intro-title{
+  font-family:'Alex Brush',cursive;
+  font-size:clamp(3.2rem,10vw,5.3rem);
+  line-height:.9;color:var(--gold);
+  margin-bottom:22px;
+}
+.intro-card p{
+  color:rgba(255,255,255,.86);
+  line-height:1.8;font-size:.98rem;font-weight:300;
+}
+.intro-card p+p{margin-top:13px}
+.highlight{color:var(--pink2);font-weight:600}
+.sofia{color:var(--green);font-weight:600}
+.continue{
+  margin-top:28px;border:0;border-radius:999px;
+  padding:14px 34px;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#ff2d55,#c9185d);
+  box-shadow:0 12px 30px rgba(255,45,85,.32);
+  transition:.25s transform,.25s box-shadow;
+}
+.continue:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(255,45,85,.45)}
+.continue:active{transform:scale(.97)}
+
+#stage{
+  position:fixed;inset:0;z-index:10;
+  perspective:1400px;
+  display:grid;place-items:center;
+  opacity:0;transition:opacity 1s ease;
+}
+#stage.visible{opacity:1}
+
+.scene{
+  position:relative;
+  width:min(92vw,850px);
+  height:min(78vh,650px);
+  transform-style:preserve-3d;
+  will-change:transform;
+  cursor:grab;
+}
+.scene.dragging{cursor:grabbing}
+
+.scene-shadow{
+  position:absolute;left:50%;top:63%;
+  width:430px;height:90px;
+  transform:translate(-50%,-50%) rotateX(70deg) translateZ(-130px);
+  background:radial-gradient(ellipse,rgba(0,0,0,.72),transparent 70%);
+  filter:blur(15px);
+  pointer-events:none;
+}
+
+.envelope{
+  position:absolute;left:50%;top:50%;
+  width:390px;height:250px;
+  transform:translate(-50%,-50%) translateZ(0);
+  transform-style:preserve-3d;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:22px;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035)),
+    rgba(14,15,21,.58);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 35px 90px rgba(0,0,0,.65),inset 0 1px rgba(255,255,255,.25);
+  transition:filter .35s;
+}
+.envelope::after{
+  content:"";
+  position:absolute;inset:8px;
+  border:1px solid rgba(255,255,255,.055);
+  border-radius:17px;
+  pointer-events:none;
+}
+.scene:hover .envelope{filter:saturate(1.08)}
+
+.letter{
+  position:absolute;left:23px;right:23px;top:18px;bottom:18px;
+  z-index:2;
+  padding:26px 25px;
+  overflow:auto;
+  scrollbar-width:thin;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:16px;
+  background:
+    linear-gradient(135deg,rgba(31,31,42,.96),rgba(11,12,18,.93));
+  box-shadow:0 20px 45px rgba(0,0,0,.5);
+  transform:translateZ(18px) translateY(0) scale(.92);
+  opacity:0;
+  transition:transform .9s cubic-bezier(.175,.885,.32,1.275),opacity .45s;
+}
+.envelope.open .letter{
+  opacity:1;
+  transform:translateZ(55px) translateY(-185px) scale(1.07);
+}
+.letter-header{
+  text-align:center;padding-bottom:12px;
+  margin-bottom:17px;border-bottom:1px solid rgba(255,255,255,.12)
+}
+.letter-kicker{
+  color:var(--green);font-size:.58rem;letter-spacing:3px;
+  text-transform:uppercase;margin-bottom:4px
+}
+.letter-title{
+  font-family:'Alex Brush',cursive;color:var(--gold);
+  font-size:2.65rem;line-height:1
+}
+.letter-body{
+  font-family:'Crimson Text',serif;
+  font-size:1.16rem;line-height:1.62;color:rgba(255,255,255,.9);
+}
+.letter-body p{margin-bottom:13px}
+.letter-body em{color:var(--gold)}
+.signature{
+  margin-top:18px;text-align:right;
+  font-family:'Alex Brush',cursive;color:var(--pink2);
+  font-size:1.75rem
+}
+
+.flap{
+  position:absolute;inset:0;
+  z-index:5;pointer-events:none;
+  transform-style:preserve-3d;
+}
+.flap-top{
+  position:absolute;left:0;top:0;
+  width:0;height:0;
+  border-left:195px solid transparent;
+  border-right:195px solid transparent;
+  border-top:142px solid rgba(255,255,255,.13);
+  transform-origin:50% 0;
+  transition:transform .8s cubic-bezier(.4,0,.2,1);
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.35));
+}
+.envelope.open .flap-top{transform:rotateX(180deg);z-index:1}
+
+.flap-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:130px;
+  z-index:4;
+  background:linear-gradient(0deg,rgba(255,255,255,.12),rgba(255,255,255,.025));
+  clip-path:polygon(0 100%,50% 10%,100% 100%);
+  border-radius:0 0 22px 22px;
+}
+.seal{
+  position:absolute;left:50%;top:96px;z-index:8;
+  width:62px;height:62px;transform:translateX(-50%);
+  border-radius:50%;
+  display:grid;place-items:center;
+  font-family:'Alex Brush',cursive;font-size:31px;
+  color:#fff;
+  background:radial-gradient(circle at 35% 30%,#ff5d78,#9e1039);
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 10px 28px rgba(255,45,85,.5),inset 0 2px 5px rgba(255,255,255,.4);
+  transition:.45s;
+}
+.envelope.open .seal{opacity:0;transform:translateX(-50%) scale(.2) rotate(20deg)}
+
+.hint{
+  position:absolute;left:50%;top:87%;
+  transform:translateX(-50%);
+  width:max-content;max-width:90vw;
+  color:rgba(255,255,255,.48);font-size:.65rem;
+  letter-spacing:1.5px;text-transform:uppercase;
+  text-align:center;pointer-events:none;
+}
+.hint strong{color:rgba(255,255,255,.75)}
+
+#timer{
+  position:fixed;right:25px;top:25px;z-index:500;
+  min-width:210px;
+  padding:14px 18px;
+  border-radius:20px;
+  background:rgba(13,15,21,.70);
+  border:1px solid rgba(94,231,161,.25);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  box-shadow:0 15px 45px rgba(0,0,0,.45),0 0 22px rgba(94,231,161,.08);
+  cursor:grab;touch-action:none;
+  user-select:none;
+}
+#timer.dragging{cursor:grabbing}
+.timer-title{
+  font-size:.58rem;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,.55);text-align:center
+}
+.timer-date{
+  font-size:.54rem;color:rgba(255,255,255,.35);
+  text-align:center;margin:4px 0 7px
+}
+.timer-value{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.98rem;font-weight:700;letter-spacing:.4px;
+  color:var(--green);text-align:center;
+  text-shadow:0 0 10px rgba(94,231,161,.45)
+}
+
+#controls{
+  position:fixed;bottom:23px;left:50%;
+  transform:translateX(-50%);
+  z-index:300;
+  display:flex;gap:9px;flex-wrap:wrap;justify-content:center;
+  width:min(96vw,700px);
+}
+.action{
+  border:1px solid rgba(243,208,130,.45);
+  background:rgba(10,11,16,.62);
+  color:var(--gold);
+  padding:11px 16px;border-radius:999px;
+  cursor:pointer;font-size:.72rem;font-weight:600;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  transition:.25s;
+}
+.action:hover{background:rgba(243,208,130,.12);transform:translateY(-2px)}
+.action.active{background:var(--gold);color:#08090b}
+
+#memory-panel{
+  position:fixed;left:25px;bottom:25px;z-index:400;
+  width:min(330px,calc(100vw - 50px));
+  padding:19px;
+  border-radius:22px;
+  background:rgba(13,15,21,.78);
+  border:1px solid var(--line);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  box-shadow:var(--shadow);
+  transform:translateY(130%);opacity:0;
+  transition:.55s cubic-bezier(.175,.885,.32,1.275);
+}
+#memory-panel.show{transform:translateY(0);opacity:1}
+.panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.panel-top h2{font-family:'Alex Brush';font-size:1.9rem;color:var(--gold)}
+.close{
+  border:0;background:transparent;color:var(--muted);
+  cursor:pointer;font-size:1.2rem;padding:5px
+}
+.memory{
+  padding:13px;margin-top:9px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:15px;background:rgba(255,255,255,.035);
+  cursor:pointer;transition:.2s
+}
+.memory:hover{background:rgba(255,255,255,.07);transform:translateX(3px)}
+.memory small{display:block;color:var(--green);font-size:.57rem;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:5px}
+.memory span{font-family:'Crimson Text';font-size:1rem;color:rgba(255,255,255,.82)}
+
+#secret{
+  position:fixed;inset:0;z-index:900;display:grid;place-items:center;
+  padding:25px;background:rgba(0,0,0,.62);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  opacity:0;visibility:hidden;transition:.35s
+}
+#secret.show{opacity:1;visibility:visible}
+.secret-card{
+  width:min(500px,100%);padding:38px 30px;
+  text-align:center;border:1px solid rgba(255,255,255,.16);
+  border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
+  box-shadow:var(--shadow)
+}
+.secret-card .heart{font-size:2rem;animation:heartBeat 1.2s infinite}
+@keyframes heartBeat{50%{transform:scale(1.18)}}
+.secret-card h2{font-family:'Alex Brush';color:var(--gold);font-size:3rem;margin:10px 0}
+.secret-card p{font-family:'Crimson Text';font-size:1.3rem;line-height:1.6;color:rgba(255,255,255,.88)}
+.secret-close{margin-top:22px}
+
+.click-particle{
+  position:fixed;z-index:9999;pointer-events:none;
+  animation:burst 1.55s ease-out forwards;
+  will-change:transform,opacity
+}
+@keyframes burst{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.2) rotate(0)}
+  55%{opacity:.95;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(180deg)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) - 55px)) scale(.65) rotate(360deg)}
+}
+
+.toast{
+  position:fixed;left:50%;top:20px;z-index:1100;
+  transform:translate(-50%,-140%);
+  padding:10px 15px;border-radius:999px;
+  background:rgba(15,16,22,.88);
+  border:1px solid rgba(255,255,255,.14);
+  color:rgba(255,255,255,.86);font-size:.7rem;
+  backdrop-filter:blur(15px);
+  transition:.4s;
+}
+.toast.show{transform:translate(-50%,0)}
+
+@media(max-width:650px){
+  #timer{right:12px;top:12px;min-width:182px;padding:11px 13px}
+  .timer-value{font-size:.78rem}
+  .scene{width:100vw;height:76vh}
+  .envelope{width:min(350px,88vw);height:min(225px,56vw)}
+  .flap-top{border-left-width:min(175px,44vw);border-right-width:min(175px,44vw);border-top-width:128px}
+  .letter{left:18px;right:18px;padding:20px 17px}
+  .envelope.open .letter{transform:translateZ(55px) translateY(-155px) scale(1.04)}
+  .letter-body{font-size:1.03rem}
+  .hint{top:88%;font-size:.56rem}
+  #memory-panel{left:12px;bottom:12px;width:calc(100vw - 24px)}
+  #controls{bottom:13px;gap:6px}
+  .action{padding:9px 11px;font-size:.64rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ===== ALBUM DE 40 FOTOS ===== */
+#gallery-panel{position:fixed;inset:0;z-index:700;padding:75px 20px 90px;background:rgba(4,5,8,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);overflow:auto;opacity:0;visibility:hidden;transition:.35s}
+#gallery-panel.show{opacity:1;visibility:visible}
+.gallery-head{width:min(1100px,100%);margin:0 auto 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.gallery-head h2{font-family:'Alex Brush';font-size:3.4rem;color:var(--gold);line-height:.9}
+.gallery-head p{color:var(--muted);font-size:.68rem;letter-spacing:1px;text-transform:uppercase;margin-top:7px}
+.gallery-close{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:1.4rem}
+.gallery-grid{width:min(1100px,100%);margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.photo-card{position:relative;aspect-ratio:1/1.08;overflow:hidden;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);cursor:pointer;transition:.3s}
+.photo-card:hover{transform:translateY(-4px) scale(1.015);border-color:rgba(243,208,130,.35);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block;transition:.45s}
+.photo-card:hover img{transform:scale(1.06)}
+.photo-number{position:absolute;left:8px;top:8px;padding:5px 7px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:.55rem;letter-spacing:1px}
+.locked-photo img{filter:blur(12px) brightness(.28);transform:scale(1.08)}
+.photo-lock{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,rgba(255,45,85,.13),transparent 60%)}
+.photo-lock-icon{font-size:2.3rem;display:block;margin-bottom:7px}.photo-lock strong{display:block;font-size:.65rem;letter-spacing:1.3px;text-transform:uppercase}.photo-lock span{font-size:.52rem;color:rgba(255,255,255,.55)}
+#photo-lightbox,#password-modal{position:fixed;inset:0;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:.3s}
+#photo-lightbox{z-index:1200}#password-modal{z-index:1300}#photo-lightbox.show,#password-modal.show{opacity:1;visibility:visible}
+.lightbox-content{position:relative;max-width:92vw;max-height:90vh}.lightbox-content img{display:block;max-width:92vw;max-height:82vh;object-fit:contain;border-radius:17px;border:1px solid rgba(255,255,255,.15);box-shadow:0 30px 100px rgba(0,0,0,.8)}
+.lightbox-close{position:absolute;right:0;top:-48px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:1.25rem}.lightbox-caption{position:absolute;bottom:-28px;left:0;right:0;text-align:center;color:rgba(255,255,255,.6);font-size:.62rem}
+.password-card{width:min(430px,100%);padding:34px 27px;text-align:center;border:1px solid rgba(255,255,255,.17);border-radius:27px;background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.035));box-shadow:var(--shadow)}
+.password-lock{font-size:2.5rem}.password-card h2{font-family:'Alex Brush';font-size:2.8rem;color:var(--gold);margin:7px 0}.password-card p{font-family:'Crimson Text';font-size:1.1rem;line-height:1.55;color:rgba(255,255,255,.8)}
+.password-hint{margin-top:14px;padding:11px;border-radius:13px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.55);font-size:.62rem;line-height:1.5}.password-input{width:100%;margin-top:16px;padding:13px;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff;text-align:center;font:600 1rem ui-monospace,monospace;letter-spacing:3px;outline:none}.password-input:focus{border-color:rgba(243,208,130,.7)}.password-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}.password-error{height:18px;margin-top:8px;color:#ff6683;font-size:.6rem}
+@media(max-width:900px){.gallery-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:650px){#gallery-panel{padding:68px 10px 85px}.gallery-head h2{font-size:2.7rem}.gallery-grid{grid-template-columns:repeat(3,1fr);gap:7px}.photo-card{border-radius:10px}}
+
+/* =========================================================
+   FOTOS FLOTANDO POR TODA LA PANTALLA
+========================================================= */
+#floating-photos{
+  position:fixed;inset:0;z-index:6;pointer-events:none;
+  overflow:hidden;opacity:0;transition:opacity 1.2s ease;
+}
+#floating-photos.visible{opacity:1}
+.floating-photo{
+  position:absolute;
+  width:clamp(78px,8vw,132px);
+  aspect-ratio:4/5;
+  padding:6px 6px 20px;
+  border-radius:5px;
+  background:linear-gradient(145deg,#fdfcf8,#e9e5dc);
+  box-shadow:0 14px 35px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.2);
+  cursor:grab;
+  pointer-events:auto;
+  user-select:none;
+  touch-action:none;
+  transform:translate(-50%,-50%) rotate(var(--rot)) scale(var(--scale));
+  transition:box-shadow .25s,filter .25s;
+  animation:photoFloat var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+.floating-photo:hover{
+  z-index:80;
+  box-shadow:0 22px 48px rgba(0,0,0,.58),0 0 25px rgba(243,208,130,.12);
+  filter:brightness(1.06);
+}
+.floating-photo.dragging{
+  cursor:grabbing;
+  animation:none;
+  z-index:100;
+  box-shadow:0 28px 60px rgba(0,0,0,.65);
+}
+.floating-photo img{
+  display:block;width:100%;height:100%;
+  object-fit:cover;border-radius:2px;
+  pointer-events:none;
+}
+.floating-number{
+  position:absolute;bottom:3px;left:0;right:0;
+  text-align:center;color:#777;
+  font:600 8px 'Plus Jakarta Sans',sans-serif;
+  letter-spacing:1.2px;
+}
+.floating-photo.locked img{filter:blur(9px) brightness(.35)}
+.floating-lock{
+  position:absolute;inset:6px 6px 20px;
+  display:grid;place-items:center;
+  background:rgba(0,0,0,.22);
+  color:white;text-align:center;border-radius:2px;
+}
+.floating-lock-icon{
+  display:block;font-size:1.55rem;
+  filter:drop-shadow(0 3px 7px rgba(0,0,0,.7));
+}
+.floating-lock-label{
+  display:block;margin-top:3px;
+  font:700 7px 'Plus Jakarta Sans',sans-serif;
+  letter-spacing:1px;text-transform:uppercase;
+}
+@keyframes photoFloat{
+  0%{transform:translate(-50%,-50%) rotate(var(--rot)) scale(var(--scale)) translate3d(var(--x1),var(--y1),0)}
+  100%{transform:translate(-50%,-50%) rotate(calc(var(--rot) + var(--sway))) scale(var(--scale)) translate3d(var(--x2),var(--y2),0)}
+}
+@media(max-width:650px){
+  #floating-photos{opacity:.9}
+  .floating-photo{width:clamp(58px,16vw,92px);padding:4px 4px 15px}
+  .floating-lock{inset:4px 4px 15px}
+  .floating-lock-icon{font-size:1.05rem}
+  .floating-lock-label{font-size:5px}
+}
+
+</style>
+</head>
+
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="vignette"></div>
+<div id="floating-photos" aria-label="Nuestros recuerdos flotando por la pantalla"></div>
+
+<section id="preludio-screen" aria-label="Introducción">
+  <div class="intro-card">
+    <div class="intro-kicker">Una pequeña cápsula de tiempo</div>
+    <div class="intro-title">Para Sofía</div>
+    <p>
+      Tal vez esta no sea la forma más tradicional de entregar un detalle.
+      Pero justamente por eso quería hacerla así: algo que puedas volver a abrir
+      <span class="highlight">donde sea, cuando sea y como sea</span>.
+    </p>
+    <p>
+      No es solamente una carta. Es un pequeño lugar guardado para ti,
+      con cosas que quiero que puedas recordar cuando lo necesites.
+    </p>
+    <button class="continue" id="btn-start">Abrir este recuerdo ✦</button>
+  </div>
+</section>
+
+<div id="toast" class="toast">Puedes arrastrar la carta en cualquier dirección ✦</div>
+
+<div id="timer" aria-label="Contador desde nuestro primer beso">
+  <div class="timer-title">♡ Desde nuestro primer beso</div>
+  <div class="timer-date">25 de mayo de 2026 · 11:00 p. m.</div>
+  <div class="timer-value" id="timer-value">00d 00h 00m 00s</div>
+</div>
+
+<main id="stage">
+  <div class="scene" id="scene" aria-label="Carta 3D interactiva">
+    <div class="scene-shadow"></div>
+
+    <div class="envelope" id="envelope">
+      <article class="letter">
+        <div class="letter-header">
+          <div class="letter-kicker">Para leer despacio</div>
+          <div class="letter-title">Sofía</div>
+        </div>
+
+        <div class="letter-body">
+          <p>
+            Siempre me has preguntado hasta dónde te quiero, y la verdad es que
+            nunca he sabido darte una respuesta que me parezca suficiente.
+            Quizá porque hay cosas que no caben bien en una medida.
+          </p>
+
+          <p>
+            Eres una persona con una forma de ser poco común, de esas que no se
+            encuentran todos los días. Y aunque a veces puedas no verlo,
+            yo admiro muchísimo la manera en la que sigues adelante.
+          </p>
+
+          <p>
+            Has tenido momentos difíciles, has tenido que confrontar cosas que
+            no eran fáciles y, aun así, encuentras la forma de levantarte.
+            <em>Eso también es parte de lo que admiro de ti.</em>
+          </p>
+
+          <p>
+            También quiero que sepas que recuerdo esas pequeñas cosas que quizá
+            para ti no significan demasiado. Tu forma de hablar, ciertas
+            expresiones tuyas, los momentos inesperados y hasta esas cosas que
+            terminan haciéndome sonreír cuando menos lo espero.
+          </p>
+
+          <p>
+            Y sí, tu puntaje me impresionó... y todavía me impresiona.
+            Pero si tuviera que escoger una sola cosa para guardar de todo esto,
+            no sería un número. Serían los momentos.
+          </p>
+
+          <p>
+            Este pequeño lugar existe por una razón sencilla: quería dejarte
+            algo que no dependiera de un día específico. Algo que puedas abrir
+            después y que te recuerde que, en algún momento, alguien quiso
+            detener el tiempo un poquito para hacerte un detalle.
+          </p>
+
+          <p>
+            No sé exactamente cómo explicar hasta dónde te quiero.
+            Tal vez nunca pueda hacerlo del todo.
+            Pero sí sé que quería que existiera este recuerdo.
+          </p>
+
+          <div class="signature">Con cariño, Matiud ♡</div>
+        </div>
+      </article>
+
+      <div class="flap" aria-hidden="true">
+        <div class="flap-top"></div>
+        <div class="flap-bottom"></div>
+      </div>
+      <div class="seal">S</div>
+    </div>
+
+    <div class="hint">
+      <strong>Arrastra</strong> para verla en 360° · rueda para zoom ·
+      <strong>doble clic</strong> para abrir
+    </div>
+  </div>
+</main>
+
+<nav id="controls" aria-label="Controles">
+  <button class="action" id="btn-toggle">Abrir carta</button>
+  <button class="action" id="btn-memories">Momentos ✦</button>
+  <button class="action" id="btn-gallery">40 fotos ♡</button>
+  <button class="action" id="btn-secret">Mensaje secreto ♡</button>
+  <button class="action" id="btn-rain">Lluvia mágica</button>
+  <button class="action" id="btn-reset">Recentrar</button>
+</nav>
+
+<section id="memory-panel" aria-hidden="true">
+  <div class="panel-top">
+    <h2>Pequeñas cosas</h2>
+    <button class="close" id="close-memory" aria-label="Cerrar">×</button>
+  </div>
+
+  <div class="memory" data-message="Hay recuerdos que no necesitan ser enormes para quedarse con uno.">
+    <small>01 · Lo sencillo</small>
+    <span>Las pequeñas cosas también terminan significando muchísimo.</span>
+  </div>
+  <div class="memory" data-message="Admiro la forma en que sigues encontrando la manera de salir adelante.">
+    <small>02 · Lo que admiro</small>
+    <span>Tu manera de levantarte incluso después de días difíciles.</span>
+  </div>
+  <div class="memory" data-message="25 de mayo de 2026. Una fecha que ahora tiene un significado diferente.">
+    <small>03 · El comienzo</small>
+    <span>Desde nuestro primer beso, el contador no ha dejado de avanzar.</span>
+  </div>
+</section>
+
+
+<!-- ALBUM DE 40 FOTOS -->
+<section id="gallery-panel" aria-hidden="true">
+  <div class="gallery-head">
+    <div><div class="intro-kicker">Nuestro pequeño archivo</div><h2>40 recuerdos</h2><p>Una colección para volver a ellos cuando quieras.</p></div>
+    <button class="gallery-close" id="gallery-close">×</button>
+  </div>
+  <div class="gallery-grid" id="gallery-grid"></div>
+</section>
+<div id="photo-lightbox" aria-hidden="true"><div class="lightbox-content"><button class="lightbox-close" id="lightbox-close">×</button><img id="lightbox-image" src="" alt="Recuerdo"><div class="lightbox-caption" id="lightbox-caption"></div></div></div>
+<div id="password-modal" aria-hidden="true"><div class="password-card"><div class="password-lock">🔐</div><h2>Un recuerdo protegido</h2><p>Hay una foto que quiero guardar detrás de un pequeño secreto. Si quieres verla, tendrás que descubrir la contraseña.</p><div class="password-hint"><strong>Pista:</strong><br>“No busques una palabra. Busca el día en que empezó a correr el tiempo.”<br><span>Formato: DDMMAAAA</span></div><input id="password-input" class="password-input" type="password" inputmode="numeric" maxlength="8" placeholder="DDMMAAAA" autocomplete="off"><div class="password-actions"><button class="action" id="password-cancel">Volver</button><button class="action" id="password-submit">Desbloquear ♡</button></div><div class="password-error" id="password-error"></div></div></div>
+<section id="secret" aria-hidden="true">
+  <div class="secret-card">
+    <div class="heart">♡</div>
+    <h2>Un secreto</h2>
+    <p>
+      Si alguna vez vuelves aquí en un día difícil, recuerda esto:
+      no tienes que ser perfecta para ser alguien increíble.
+      Yo ya encontré muchas razones para admirarte.
+    </p>
+    <button class="action secret-close" id="close-secret">Volver a la carta</button>
+  </div>
+</section>
+
+<script>
+/* =========================================================
+   1. PRELUDIO
+========================================================= */
+const intro = document.getElementById('preludio-screen');
+const stage = document.getElementById('stage');
+const btnStart = document.getElementById('btn-start');
+const toast = document.getElementById('toast');
+
+btnStart.addEventListener('click', () => {
+  intro.classList.add('hidden');
+  stage.classList.add('visible');
+  showFloatingPhotos();
+  setTimeout(() => showToast('Arrastra la carta o cualquier foto: todo se puede mover ✦'), 650);
+});
+
+/* =========================================================
+   2. SOBRE / CARTA
+========================================================= */
+const envelope = document.getElementById('envelope');
+const btnToggle = document.getElementById('btn-toggle');
+let isOpen = false;
+
+function toggleEnvelope(force) {
+  isOpen = typeof force === 'boolean' ? force : !isOpen;
+  envelope.classList.toggle('open', isOpen);
+  btnToggle.textContent = isOpen ? 'Cerrar carta' : 'Abrir carta';
+}
+
+btnToggle.addEventListener('click', e => {
+  e.stopPropagation();
+  toggleEnvelope();
+});
+
+envelope.addEventListener('dblclick', e => {
+  e.stopPropagation();
+  toggleEnvelope();
+});
+
+/* =========================================================
+   3. CONTADOR DESDE EL PRIMER BESO
+   Fecha conservada del código original: 25/05/2026 23:00
+========================================================= */
+const firstKiss = new Date('2026-05-25T23:00:00-05:00').getTime();
+const timerValue = document.getElementById('timer-value');
+
+function updateTimer(){
+  const diff = Math.max(0, Date.now() - firstKiss);
+  const day = 86400000;
+  const hour = 3600000;
+  const minute = 60000;
+
+  const days = Math.floor(diff / day);
+  const hours = Math.floor((diff % day) / hour);
+  const minutes = Math.floor((diff % hour) / minute);
+  const seconds = Math.floor((diff % minute) / 1000);
+
+  timerValue.textContent =
+    `${String(days).padStart(2,'0')}d ` +
+    `${String(hours).padStart(2,'0')}h ` +
+    `${String(minutes).padStart(2,'0')}m ` +
+    `${String(seconds).padStart(2,'0')}s`;
+}
+setInterval(updateTimer,1000);
+updateTimer();
+
+/* =========================================================
+   4. CONTADOR ARRASTRABLE — MOUSE + TOUCH
+========================================================= */
+const timer = document.getElementById('timer');
+let timerDrag = false, timerOffsetX = 0, timerOffsetY = 0;
+
+function pointerXY(e){
+  return e.touches ? {x:e.touches[0].clientX,y:e.touches[0].clientY}
+                   : {x:e.clientX,y:e.clientY};
+}
+
+function startTimerDrag(e){
+  const p = pointerXY(e);
+  const r = timer.getBoundingClientRect();
+  timerDrag = true;
+  timer.classList.add('dragging');
+  timerOffsetX = p.x - r.left;
+  timerOffsetY = p.y - r.top;
+}
+function moveTimer(e){
+  if(!timerDrag) return;
+  const p = pointerXY(e);
+  const w = timer.offsetWidth, h = timer.offsetHeight;
+  const left = Math.max(8, Math.min(innerWidth-w-8, p.x-timerOffsetX));
+  const top = Math.max(8, Math.min(innerHeight-h-8, p.y-timerOffsetY));
+  timer.style.left = left+'px';
+  timer.style.top = top+'px';
+  timer.style.right = 'auto';
+}
+function endTimerDrag(){
+  timerDrag=false;
+  timer.classList.remove('dragging');
+}
+timer.addEventListener('mousedown',startTimerDrag);
+timer.addEventListener('touchstart',startTimerDrag,{passive:true});
+window.addEventListener('mousemove',moveTimer);
+window.addEventListener('touchmove',moveTimer,{passive:false});
+window.addEventListener('mouseup',endTimerDrag);
+window.addEventListener('touchend',endTimerDrag);
+
+/* =========================================================
+   5. 360° — ORBIT + PAN + ZOOM
+   El escenario puede rotar en X/Y, desplazarse y hacer zoom.
+========================================================= */
+const scene = document.getElementById('scene');
+let rotX = -8, rotY = -18, zoom = 1;
+let panX = 0, panY = 0;
+let dragging = false, moved = false;
+let lastX = 0, lastY = 0;
+
+function renderScene(){
+  scene.style.transform =
+    `translate3d(${panX}px,${panY}px,0) ` +
+    `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${zoom})`;
+}
+
+function beginOrbit(e){
+  // Si se está tocando un botón o el contador, no iniciar la órbita.
+  if(e.target.closest('#controls,#timer,#memory-panel,#secret')) return;
+  const p = pointerXY(e);
+  dragging=true; moved=false;
+  scene.classList.add('dragging');
+  lastX=p.x; lastY=p.y;
+}
+function orbit(e){
+  if(!dragging) return;
+  const p = pointerXY(e);
+  const dx=p.x-lastX, dy=p.y-lastY;
+  if(Math.abs(dx)+Math.abs(dy)>2) moved=true;
+
+  // Horizontal = giro completo; vertical = inclinación.
+  rotY += dx * .42;
+  rotX -= dy * .34;
+  rotX = Math.max(-82,Math.min(82,rotX));
+
+  lastX=p.x; lastY=p.y;
+  renderScene();
+}
+function endOrbit(){
+  dragging=false;
+  scene.classList.remove('dragging');
+}
+
+scene.addEventListener('mousedown',beginOrbit);
+scene.addEventListener('touchstart',beginOrbit,{passive:true});
+window.addEventListener('mousemove',orbit);
+window.addEventListener('touchmove',orbit,{passive:false});
+window.addEventListener('mouseup',endOrbit);
+window.addEventListener('touchend',endOrbit);
+
+scene.addEventListener('wheel',e=>{
+  e.preventDefault();
+  zoom += e.deltaY < 0 ? .08 : -.08;
+  zoom=Math.max(.55,Math.min(1.65,zoom));
+  renderScene();
+},{passive:false});
+
+scene.addEventListener('dblclick',e=>{
+  if(moved) return;
+  toggleEnvelope();
+});
+
+function resetScene(){
+  rotX=-8;rotY=-18;zoom=1;panX=0;panY=0;
+  renderScene();
+}
+document.getElementById('btn-reset').addEventListener('click',resetScene);
+
+/* =========================================================
+   6. PANEL DE MOMENTOS
+========================================================= */
+const panel=document.getElementById('memory-panel');
+document.getElementById('btn-memories').addEventListener('click',()=>{
+  panel.classList.toggle('show');
+  panel.setAttribute('aria-hidden',String(!panel.classList.contains('show')));
+});
+document.getElementById('close-memory').addEventListener('click',()=>{
+  panel.classList.remove('show');
+  panel.setAttribute('aria-hidden','true');
+});
+
+document.querySelectorAll('.memory').forEach(card=>{
+  card.addEventListener('click',()=>{
+    showToast(card.dataset.message);
+    createBurst(innerWidth/2,innerHeight/2,7);
+  });
+});
+
+
+/* ===== ALBUM DE 40 FOTOS ===== */
+const galleryPanel=document.getElementById('gallery-panel');
+const galleryGrid=document.getElementById('gallery-grid');
+const galleryClose=document.getElementById('gallery-close');
+const btnGallery=document.getElementById('btn-gallery');
+const passwordModal=document.getElementById('password-modal');
+const passwordInput=document.getElementById('password-input');
+const passwordError=document.getElementById('password-error');
+const passwordSubmit=document.getElementById('password-submit');
+const passwordCancel=document.getElementById('password-cancel');
+const lightbox=document.getElementById('photo-lightbox');
+const lightboxImage=document.getElementById('lightbox-image');
+const lightboxCaption=document.getElementById('lightbox-caption');
+const lightboxClose=document.getElementById('lightbox-close');
+const PHOTO_PATH=n=>`fotos/${n}.jpg`;
+let protectedUnlocked=false;
+function buildGallery(){
+  galleryGrid.innerHTML='';
+  for(let n=1;n<=40;n++){
+    const card=document.createElement('article');card.className='photo-card'+(n===40?' locked-photo':'');
+    const img=document.createElement('img');img.src=PHOTO_PATH(n);img.alt=`Recuerdo ${n}`;img.loading=n<7?'eager':'lazy';
+    const num=document.createElement('div');num.className='photo-number';num.textContent=String(n).padStart(2,'0');card.append(img,num);
+    if(n===40){const lock=document.createElement('div');lock.className='photo-lock';lock.innerHTML='<div><span class="photo-lock-icon">🔐</span><strong>Recuerdo protegido</strong><span>Solo una contraseña puede abrirlo</span></div>';card.appendChild(lock)}
+    card.addEventListener('click',()=>n===40&&!protectedUnlocked?openPassword():openLightbox(n));galleryGrid.appendChild(card);
+  }
+}
+function openGallery(){galleryPanel.classList.add('show');galleryPanel.setAttribute('aria-hidden','false')}
+function closeGallery(){galleryPanel.classList.remove('show');galleryPanel.setAttribute('aria-hidden','true')}
+function openLightbox(n){lightboxImage.src=PHOTO_PATH(n);lightboxCaption.textContent=`Recuerdo ${String(n).padStart(2,'0')} · Para Sofía`;lightbox.classList.add('show');lightbox.setAttribute('aria-hidden','false')}
+function closeLightbox(){lightbox.classList.remove('show');lightbox.setAttribute('aria-hidden','true');lightboxImage.src=''}
+function openPassword(){passwordModal.classList.add('show');passwordModal.setAttribute('aria-hidden','false');passwordInput.value='';passwordError.textContent='';setTimeout(()=>passwordInput.focus(),100)}
+function closePassword(){passwordModal.classList.remove('show');passwordModal.setAttribute('aria-hidden','true');passwordInput.value='';passwordError.textContent=''}
+function unlockProtected(){
+  if(passwordInput.value.trim()==='25052026'){
+    protectedUnlocked=true;closePassword();
+    const locked=document.querySelector('.locked-photo');if(locked){locked.classList.remove('locked-photo');const lock=locked.querySelector('.photo-lock');if(lock)lock.remove()}
+    if(typeof showToast==='function')showToast('El recuerdo más importante acaba de abrirse ♡');
+    if(typeof createBurst==='function')createBurst(innerWidth/2,innerHeight/2,18);
+    setTimeout(()=>openLightbox(40),450);
+  }else{passwordError.textContent='No es esa… vuelve a mirar la pista ♡'}
+}
+buildGallery();btnGallery.addEventListener('click',openGallery);galleryClose.addEventListener('click',closeGallery);lightboxClose.addEventListener('click',closeLightbox);lightbox.addEventListener('click',e=>{if(e.target===lightbox)closeLightbox()});passwordCancel.addEventListener('click',closePassword);passwordSubmit.addEventListener('click',unlockProtected);passwordInput.addEventListener('keydown',e=>{if(e.key==='Enter')unlockProtected();if(e.key==='Escape')closePassword()});
+
+
+/* =========================================================
+   7B. FOTOS FLOTANDO POR TODA LA PANTALLA
+   Archivos: fotos/1.jpg ... fotos/40.jpg
+   La #40 es el recuerdo protegido.
+========================================================= */
+const floatingPhotos=document.getElementById('floating-photos');
+const FLOATING_PHOTO_PATH=n=>`fotos/${n}.jpg`;
+let floatingZ=20;
+
+function floatingPosition(i){
+  const w=innerWidth,h=innerHeight;
+  const edge=i%4;
+  let x,y;
+  if(edge===0){x=5+Math.random()*25;y=8+Math.random()*84}
+  else if(edge===1){x=70+Math.random()*25;y=8+Math.random()*84}
+  else if(edge===2){x=10+Math.random()*80;y=5+Math.random()*20}
+  else{x=10+Math.random()*80;y=72+Math.random()*21}
+  return {x:x/100*w,y:y/100*h};
+}
+
+function createFloatingPhotos(){
+  floatingPhotos.innerHTML='';
+  for(let i=1;i<=40;i++){
+    const card=document.createElement('div');
+    card.className='floating-photo'+(i===40?' locked':'');
+    card.dataset.photo=i;
+
+    const pos=floatingPosition(i);
+    card.style.left=pos.x+'px';
+    card.style.top=pos.y+'px';
+    card.style.setProperty('--rot',(Math.random()*18-9).toFixed(2)+'deg');
+    card.style.setProperty('--sway',(Math.random()*7-3.5).toFixed(2)+'deg');
+    card.style.setProperty('--scale',(0.82+Math.random()*.38).toFixed(2));
+    card.style.setProperty('--x1',(-4+Math.random()*8).toFixed(1)+'px');
+    card.style.setProperty('--y1',(-5+Math.random()*10).toFixed(1)+'px');
+    card.style.setProperty('--x2',(-12+Math.random()*24).toFixed(1)+'px');
+    card.style.setProperty('--y2',(-15+Math.random()*30).toFixed(1)+'px');
+    card.style.setProperty('--dur',(5+Math.random()*6).toFixed(2)+'s');
+    card.style.setProperty('--delay',(-Math.random()*7).toFixed(2)+'s');
+
+    const img=document.createElement('img');
+    img.src=FLOATING_PHOTO_PATH(i);
+    img.alt=`Recuerdo ${i}`;
+    img.draggable=false;
+
+    const num=document.createElement('div');
+    num.className='floating-number';
+    num.textContent=String(i).padStart(2,'0');
+
+    card.appendChild(img);
+    card.appendChild(num);
+
+    if(i===40){
+      const lock=document.createElement('div');
+      lock.className='floating-lock';
+      lock.innerHTML='<div><span class="floating-lock-icon">🔐</span><span class="floating-lock-label">Secreto</span></div>';
+      card.appendChild(lock);
+    }
+
+    let dragging=false,startX=0,startY=0,baseX=0,baseY=0;
+    let downAt=0,downX=0,downY=0;
+
+    card.addEventListener('pointerdown',e=>{
+      if(e.button!==undefined&&e.button!==0)return;
+      dragging=false;
+      downAt=Date.now();downX=e.clientX;downY=e.clientY;
+      startX=e.clientX;startY=e.clientY;
+      baseX=parseFloat(card.style.left)||0;
+      baseY=parseFloat(card.style.top)||0;
+      card.setPointerCapture?.(e.pointerId);
+    });
+
+    card.addEventListener('pointermove',e=>{
+      if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)dragging=true;
+      if(!dragging)return;
+      card.classList.add('dragging');
+      floatingZ++;
+      card.style.zIndex=floatingZ;
+      card.style.left=Math.max(30,Math.min(innerWidth-30,baseX+e.clientX-startX))+'px';
+      card.style.top=Math.max(30,Math.min(innerHeight-30,baseY+e.clientY-startY))+'px';
+      e.preventDefault();
+    });
+
+    card.addEventListener('pointerup',e=>{
+      card.releasePointerCapture?.(e.pointerId);
+      if(!dragging){
+        if(i===40&&!protectedUnlocked)openPassword();
+        else openLightbox(i);
+      }
+      dragging=false;
+      card.classList.remove('dragging');
+    });
+
+    card.addEventListener('pointercancel',()=>{
+      dragging=false;
+      card.classList.remove('dragging');
+    });
+
+    floatingPhotos.appendChild(card);
+  }
+}
+createFloatingPhotos();
+
+function showFloatingPhotos(){
+  floatingPhotos.classList.add('visible');
+}
+
+/* =========================================================
+   7. MENSAJE SECRETO
+========================================================= */
+const secret=document.getElementById('secret');
+document.getElementById('btn-secret').addEventListener('click',()=>{
+  secret.classList.add('show');
+  secret.setAttribute('aria-hidden','false');
+});
+document.getElementById('close-secret').addEventListener('click',()=>{
+  secret.classList.remove('show');
+  secret.setAttribute('aria-hidden','true');
+});
+
+/* =========================================================
+   8. PARTÍCULAS DE FONDO
+========================================================= */
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let particles=[];
+
+function resizeCanvas(){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=innerWidth*dpr;
+  canvas.height=innerHeight*dpr;
+  canvas.style.width=innerWidth+'px';
+  canvas.style.height=innerHeight+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resizeCanvas);
+resizeCanvas();
+
+class Particle{
+  reset(){
+    this.x=Math.random()*innerWidth;
+    this.y=Math.random()*innerHeight;
+    this.r=Math.random()*2.2+.4;
+    this.vx=(Math.random()-.5)*.22;
+    this.vy=-(Math.random()*.35+.05);
+    this.a=Math.random()*.45+.08;
+  }
+  constructor(){this.reset()}
+  update(){
+    this.x+=this.vx;this.y+=this.vy;
+    if(this.y<-10||this.x<-10||this.x>innerWidth+10)this.reset();
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${this.a})`;
+    ctx.fill();
+  }
+}
+for(let i=0;i<90;i++)particles.push(new Particle());
+
+function animate(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  particles.forEach(p=>{p.update();p.draw()});
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* =========================================================
+   9. LLUVIA MÁGICA / CLICS
+========================================================= */
+const symbols=['♡','✦','✧','🌹','🌸','✨','💖'];
+function createBurst(x,y,count=5){
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');
+    el.className='click-particle';
+    el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    el.style.left=x+'px';el.style.top=y+'px';
+    el.style.fontSize=(16+Math.random()*17)+'px';
+    el.style.setProperty('--dx',((Math.random()-.5)*150)+'px');
+    el.style.setProperty('--dy',((Math.random()-.5)*150)+'px');
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1600);
+  }
+}
+
+window.addEventListener('click',e=>{
+  if(e.target.closest('#timer,#controls,#memory-panel,#secret')) return;
+  createBurst(e.clientX,e.clientY);
+});
+
+document.getElementById('btn-rain').addEventListener('click',e=>{
+  e.stopPropagation();
+  let i=0;
+  const rain=setInterval(()=>{
+    createBurst(Math.random()*innerWidth,Math.random()*innerHeight,3);
+    if(++i>22)clearInterval(rain);
+  },90);
+});
+
+/* =========================================================
+   10. TOAST
+========================================================= */
+let toastTimer;
+function showToast(message){
+  toast.textContent=message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove('show'),3000);
+}
+
+/* =========================================================
+   11. TECLADO
+========================================================= */
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    panel.classList.remove('show');
+    secret.classList.remove('show');
+  }
+  if(e.key===' ' && !e.target.matches('button,input,textarea')){
+    e.preventDefault();toggleEnvelope();
+  }
+  if(e.key==='r'||e.key==='R')resetScene();
+});
+
+renderScene();
+</script>
+</body>
+</html>
